@@ -115,7 +115,7 @@ export default function DashboardPage() {
             </div>
             <div style={{ display:'flex', flexDirection:'column', gap:'8px', minWidth:110 }}>
               {funnelData.map(f => (
-                <div key={f.name} style={{ display:'flex', alignItems:'center', gap:'0.4rem', fontSize:'0.72rem', color:'var(--text-secondary)', height:28, alignItems:'center' }}>
+                <div key={f.name} style={{ display:'flex', gap:'0.4rem', fontSize:'0.72rem', color:'var(--text-secondary)', height:28, alignItems:'center' }}>
                   <div style={{ width:8, height:8, borderRadius:2, background:f.fill, flexShrink:0 }} />
                   {f.name}
                 </div>

@@ -63,7 +63,7 @@ export default function CalendarPage() {
             {[0,1,2].map(i=><div key={`e${i}`} style={{ minHeight:80, borderRight:'1px solid var(--border)', borderBottom:'1px solid var(--border)' }}/>)}
             {Array.from({length:31},(_,i)=>i+1).map(day=>(
               <div key={day} style={{ minHeight:80, padding:'0.4rem', borderRight:'1px solid var(--border)', borderBottom:'1px solid var(--border)', background:day===today?'#f0edff':undefined, position:'relative' }}>
-                <div style={{ fontSize:'0.78rem', fontWeight:day===today?700:400, color:day===today?'var(--accent)':'var(--text-secondary)', width:22, height:22, borderRadius:'50%', background:day===today?'var(--accent)':'transparent', color:day===today?'#fff':'var(--text-secondary)', display:'flex', alignItems:'center', justifyContent:'center', marginBottom:3 }}>{day}</div>
+                <div style={{ fontSize:'0.78rem', fontWeight:day===today?700:400, width:22, height:22, borderRadius:'50%', background:day===today?'var(--accent)':'transparent', color:day===today?'#fff':'var(--text-secondary)', display:'flex', alignItems:'center', justifyContent:'center', marginBottom:3 }}>{day}</div>
                 {EVENTS[day]?.map((ev,i)=>(
                   <div key={i} style={{ fontSize:'0.6rem', background:ev.color, color:'#fff', padding:'1px 5px', borderRadius:3, marginBottom:2, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', fontWeight:500 }}>{ev.text}</div>
                 ))}
