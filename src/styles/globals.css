@@ -10,6 +10,7 @@
   --sidebar-border: rgba(255,255,255,0.07);
   --sidebar-width: 220px;
   --topbar-height: 60px;
+  --mobile-bp: 768px;
 
   --bg-page: #f4f6fb;
   --bg-card: #ffffff;
@@ -67,8 +68,19 @@ img { display:block; max-width:100%; }
 
 /* LAYOUT */
 .app-shell { display:flex; min-height:100vh; }
-.main-content { flex:1; margin-left:var(--sidebar-width); min-height:100vh; display:flex; flex-direction:column; }
+.main-content { flex:1; margin-left:var(--sidebar-width); min-height:100vh; display:flex; flex-direction:column; transition:margin-left 0.25s ease; }
 .page-body { flex:1; padding:1.5rem; margin-top:var(--topbar-height); }
+
+/* TOPBAR */
+.topbar { left:var(--sidebar-width); }
+
+/* SIDEBAR OVERLAY (mobile) */
+.sidebar-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:99; }
+.sidebar-overlay.open { display:block; }
+
+/* TABLE WRAPPER — horizontal scroll on mobile */
+.table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+.table-wrap .data-table { min-width:600px; }
 
 /* CARD */
 .card {
@@ -210,10 +222,37 @@ img { display:block; max-width:100%; }
 .kanban-col { min-width:210px; flex:0 0 210px; }
 
 /* SIDEBAR RESPONSIVE */
-@media(max-width:1024px) {
+.sidebar {
+  transition: transform 0.25s ease;
+}
+@media(max-width:768px) {
   :root { --sidebar-width:0px; }
-  .main-content { margin-left:0; }
-  .sidebar { display:none; }
+  .main-content { margin-left:0 !important; }
+  .sidebar {
+    transform:translateX(-100%);
+    width:220px !important;
+  }
+  .sidebar.mobile-open {
+    transform:translateX(0);
+    box-shadow:4px 0 24px rgba(0,0,0,0.3);
+  }
+  .hamburger { display:flex !important; }
+}
+@media(min-width:769px) {
+  .hamburger { display:none !important; }
+  .sidebar { transform:none !important; }
+  .sidebar-overlay { display:none !important; }
+}
+
+/* TOPBAR: span full width on mobile since sidebar is off-canvas */
+@media(max-width:768px) {
+  .topbar { left:0 !important; }
+}
+
+/* Hide Add New label text on tiny screens, keep icon */
+@media(max-width:480px) {
+  .btn-label { display:none; }
+  .search-bar input { width:120px; }
 }
 
 /* GRID HELPERS */
@@ -225,8 +264,10 @@ img { display:block; max-width:100%; }
 @media(max-width:900px) { .grid-3 { grid-template-columns:repeat(2,1fr); } }
 @media(max-width:640px) {
   .grid-4, .grid-3, .grid-2 { grid-template-columns:1fr; }
-  .page-body { padding:1rem; }
+  .page-body { padding:0.85rem; }
   .page-header { flex-direction:column; align-items:flex-start; }
+  .filter-bar { gap:0.4rem; }
+  .kpi-value { font-size:1.3rem; }
 }
 
 /* ICON BOX */

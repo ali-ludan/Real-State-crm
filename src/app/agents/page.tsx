@@ -24,7 +24,7 @@ export default function AgentsPage() {
         </div>
       </div>
 
-      <div className="grid grid-3">
+      <div className="grid" style={{ gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))', gap:'1rem' }}>
         {AGENTS.map(agent => (
           <div key={agent.name} className="card p-5">
             <div style={{ display:'flex', gap:'0.85rem', alignItems:'flex-start', marginBottom:'1rem' }}>

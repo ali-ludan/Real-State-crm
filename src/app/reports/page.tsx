@@ -63,7 +63,7 @@ export default function ReportsPage() {
       </div>
 
       {/* Revenue + Deals by Status */}
-      <div className="grid mb-4" style={{ gridTemplateColumns:'1.5fr 1fr', gap:'1rem' }}>
+      <div className="grid mb-4" style={{ gridTemplateColumns:'repeat(auto-fit,minmax(300px,1fr))', gap:'1rem' }}>
         <div className="card p-5">
           <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'1rem' }}>
             <div className="section-title">Revenue Over Time</div>
@@ -118,7 +118,7 @@ export default function ReportsPage() {
       </div>
 
       {/* Agent + Source bar charts */}
-      <div className="grid mb-4" style={{ gridTemplateColumns:'1fr 1fr', gap:'1rem' }}>
+      <div className="grid mb-4" style={{ gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))', gap:'1rem' }}>
         <div className="card p-5">
           <div className="section-title mb-4">Agent Performance</div>
           <ResponsiveContainer width="100%" height={200}>

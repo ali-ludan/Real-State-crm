@@ -95,7 +95,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Charts Row */}
-      <div className="grid mb-4" style={{ gridTemplateColumns:'1fr 1.1fr', gap:'1rem' }}>
+      <div className="grid mb-4" style={{ gridTemplateColumns:'repeat(auto-fit,minmax(320px,1fr))', gap:'1rem' }}>
         {/* Sales Pipeline Funnel */}
         <div className="card p-5">
           <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'1rem' }}>
@@ -151,7 +151,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Bottom Row */}
-      <div className="grid mb-4" style={{ gridTemplateColumns:'1.2fr 1fr 1.1fr', gap:'1rem' }}>
+      <div className="grid mb-4" style={{ gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))', gap:'1rem' }}>
         {/* Top Performing Agents */}
         <div className="card p-5">
           <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'1rem' }}>

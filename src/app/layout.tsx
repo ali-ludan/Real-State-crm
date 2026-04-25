@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
-import "@/styles/globals.css";
-import { Sidebar } from "@/components/layout/Sidebar";
-import { TopBar } from "@/components/layout/TopBar";
+import type { Metadata } from 'next';
+import { Sidebar } from '@/components/layout/Sidebar';
+import { TopBar } from '@/components/layout/TopBar';
+import '@/styles/globals.css';
 
 export const metadata: Metadata = {
-  title: "Barari RE — CRM",
-  description: "Premium Real Estate CRM for Dubai's elite property market. Manage leads, deals, properties, and client communications in one powerful platform.",
+  title: 'Digital World Real Estate CRM',
+  description: 'Professional Real Estate CRM — Leads, Deals, Properties & More',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -16,9 +16,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Sidebar />
           <div className="main-content">
             <TopBar />
-            <main className="page-body">
-              {children}
-            </main>
+            <main className="page-body">{children}</main>
           </div>
         </div>
       </body>

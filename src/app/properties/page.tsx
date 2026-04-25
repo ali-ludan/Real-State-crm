@@ -47,7 +47,7 @@ export default function PropertiesPage() {
           <button className="btn btn-ghost btn-sm"><Filter size={12}/> More Filters</button>
         </div>
 
-        <div style={{overflowX:'auto'}}>
+        <div className="table-wrap">
           <table className="data-table">
             <thead>
               <tr>
