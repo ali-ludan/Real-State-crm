@@ -1,228 +1,247 @@
 'use client';
-import {
-  mockLeads, mockDeals, mockProperties, mockActivities,
-  mockRevenueData, mockLeadSources, mockAgents, mockTasks, formatAED,
-} from '@/lib/data';
-import {
-  AreaChart, Area, PieChart, Pie, Cell, BarChart, Bar,
-  XAxis, YAxis, Tooltip, ResponsiveContainer,
-} from 'recharts';
-import { Users, TrendingUp, Building2, DollarSign, Target, ArrowUpRight, Clock, Mail } from 'lucide-react';
+import { Users, TrendingUp, DollarSign, Trophy, ArrowUpRight, ArrowDownRight, Eye, Plus } from 'lucide-react';
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, FunnelChart, Funnel, LabelList } from 'recharts';
+import { mockLeads, mockDeals, mockActivities, mockRevenueData, mockLeadSources, mockAgents, formatAED } from '@/lib/data';
 
-function KpiCard({ label, value, sub, icon: Icon, color, trend }: {
-  label: string; value: string; sub: string; icon: React.ElementType; color: string; trend?: string;
-}) {
+const revenueData = [
+  { month:'Jan', value:28 },{ month:'Feb', value:35 },{ month:'Mar', value:29 },
+  { month:'Apr', value:42 },{ month:'May', value:46 },{ month:'Jun', value:38 },
+  { month:'Jul', value:52 },
+];
+
+const funnelData = [
+  { name:'New Lead', value:480, fill:'#6c5ce7' },
+  { name:'Contacted', value:380, fill:'#a29bfe' },
+  { name:'Qualified', value:210, fill:'#74b9ff' },
+  { name:'Proposal Sent', value:140, fill:'#55efc4' },
+  { name:'Negotiation', value:95, fill:'#fdcb6e' },
+  { name:'Closed Won', value:78, fill:'#00b894' },
+];
+
+const AGENTS = [
+  { name:'Mohammed Ali', avatar:'MA', color:'#6c5ce7', value:'AED 8.6M', deals:24 },
+  { name:'Sara Khalid', avatar:'SK', color:'#00b894', value:'AED 8.4M', deals:19 },
+  { name:'Omar Farooq', avatar:'OF', color:'#e17055', value:'AED 5.7M', deals:16 },
+  { name:'Fatima Zahra', avatar:'FZ', color:'#fdcb6e', value:'AED 4.9M', deals:13 },
+  { name:'Bilal Ahmed', avatar:'BA', color:'#74b9ff', value:'AED 4.1M', deals:11 },
+];
+
+const sourceData = [
+  { name:'Website', pct:30, count:430, color:'#6c5ce7' },
+  { name:'Property Portal', pct:38, count:549, color:'#a29bfe' },
+  { name:'Social Media', pct:15, count:210, color:'#74b9ff' },
+  { name:'Referral', pct:10, count:123, color:'#00b894' },
+  { name:'Others', pct:7, count:98, color:'#fdcb6e' },
+];
+
+const RECENT = [
+  { icon:'🟢', text:'New lead from Bayut', time:'2 min ago' },
+  { icon:'📞', text:'Follow up call with John Smith', time:'15 min ago' },
+  { icon:'📁', text:'Deal closed – Palm Jumeirah Villa', time:'1 hour ago' },
+  { icon:'🤝', text:'Meeting with client at Downtown', time:'3 hours ago' },
+  { icon:'🏠', text:'New property added', time:'5 hours ago' },
+];
+
+function KpiCard({ label, value, sub, icon: Icon, iconBg, trend, trendUp }: { label:string; value:string; sub:string; icon:React.ElementType; iconBg:string; trend:string; trendUp:boolean }) {
   return (
-    <div className="glass-card" style={{ padding: '1.25rem 1.5rem' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.85rem' }}>
-        <div style={{ fontSize: '0.65rem', fontWeight: 500, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--text-tertiary)' }}>{label}</div>
-        <div style={{ width: 32, height: 32, borderRadius: 'var(--radius-sm)', background: color + '18', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <Icon size={15} color={color} strokeWidth={1.5} />
+    <div className="kpi-card">
+      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start' }}>
+        <div style={{ fontSize:'0.8rem', color:'var(--text-secondary)', fontWeight:400 }}>{label}</div>
+        <div className="icon-box" style={{ background:iconBg, borderRadius:10 }}>
+          <Icon size={18} color={iconBg === 'var(--purple-dim)' ? 'var(--accent)' : iconBg === 'var(--success-dim)' ? 'var(--success)' : iconBg === 'var(--warning-dim)' ? '#b7791f' : '#2563eb'} strokeWidth={1.8} />
         </div>
       </div>
-      <div style={{ fontSize: '1.75rem', fontWeight: 200, letterSpacing: '-0.03em', color: 'var(--text-primary)', lineHeight: 1.1 }}>{value}</div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '0.5rem' }}>
-        <div style={{ fontSize: '0.72rem', color: 'var(--text-tertiary)' }}>{sub}</div>
-        {trend && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 2, fontSize: '0.7rem', color: 'var(--accent-green)' }}>
-            <ArrowUpRight size={11} />
-            {trend}
-          </div>
-        )}
+      <div className="kpi-value">{value}</div>
+      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between' }}>
+        <div className={`kpi-trend ${trendUp ? 'up' : 'down'}`}>
+          {trendUp ? <ArrowUpRight size={13}/> : <ArrowDownRight size={13}/>} {trend} vs last month
+        </div>
       </div>
+      <div style={{ fontSize:'0.72rem', color:'var(--text-tertiary)', marginTop:3 }}>{sub}</div>
     </div>
   );
 }
 
-const CustomTooltip = ({ active, payload, label }: { active?: boolean; payload?: { value: number }[]; label?: string }) => {
-  if (active && payload?.length) {
-    return (
-      <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-medium)', borderRadius: 'var(--radius-sm)', padding: '0.6rem 0.9rem', fontSize: '0.78rem' }}>
-        <div style={{ color: 'var(--text-tertiary)', marginBottom: 3 }}>{label}</div>
-        <div style={{ color: 'var(--accent-gold)', fontWeight: 400 }}>{formatAED(payload[0].value)}</div>
-      </div>
-    );
-  }
+const TT = ({ active, payload, label }: { active?:boolean; payload?:{value:number}[]; label?:string }) => {
+  if (active && payload?.length) return (
+    <div style={{ background:'#fff', border:'1px solid var(--border)', borderRadius:8, padding:'0.5rem 0.75rem', fontSize:'0.78rem', boxShadow:'var(--shadow-md)' }}>
+      <div style={{ color:'var(--text-tertiary)' }}>{label}</div>
+      <div style={{ color:'var(--accent)', fontWeight:600 }}>AED {payload[0].value}M</div>
+    </div>
+  );
   return null;
 };
 
 export default function DashboardPage() {
-  const totalRevenue = mockDeals.reduce((s, d) => s + d.value, 0);
-  const activeDeals = mockDeals.filter(d => !['Closed'].includes(d.stage)).length;
-  const hotLeads = mockLeads.filter(l => l.status === 'Hot').length;
-  const availableProps = mockProperties.filter(p => p.status === 'Available').length;
-  const tasksDue = mockTasks.filter(t => !t.done).length;
-  const newLeads = mockLeads.filter(l => l.stage === 'New').length;
-
+  const today = new Date().toLocaleDateString('en-US',{ day:'2-digit', month:'short', year:'numeric' });
   return (
-    <div className="animate-fade-in">
-      {/* Header */}
+    <div className="animate-in">
       <div className="page-header">
         <div>
           <h1 className="page-title">Dashboard</h1>
-          <p className="page-subtitle">Good afternoon — here's your pipeline overview · Apr 25, 2026</p>
+          <p className="page-subtitle">Overview of your real estate business</p>
         </div>
-        <div style={{ display: 'flex', gap: '0.5rem' }}>
-          <button className="btn btn-ghost btn-sm">Export</button>
-          <button className="btn btn-primary btn-sm">+ Add Lead</button>
+        <div style={{ fontSize:'0.8rem', color:'var(--text-secondary)', display:'flex', alignItems:'center', gap:'0.4rem' }}>
+          📅 01 May 2024 – 31 May 2024
         </div>
       </div>
 
-      {/* KPI Cards — Bento Grid */}
-      <div className="grid bento-4 mb-6">
-        <KpiCard label="Active Deals" value={`${activeDeals}`} sub="In pipeline" icon={TrendingUp} color="var(--accent-gold)" trend="+2 this week" />
-        <KpiCard label="Total Pipeline" value={formatAED(totalRevenue)} sub={`${activeDeals} active deals`} icon={DollarSign} color="var(--accent-cyan)" trend="+18%" />
-        <KpiCard label="Hot Leads" value={`${hotLeads}`} sub="Require immediate action" icon={Users} color="var(--accent-red)" trend="↑ 3 new" />
-        <KpiCard label="Available Units" value={`${availableProps}`} sub="Ready to sell" icon={Building2} color="var(--accent-green)" />
-        <KpiCard label="Conversion Rate" value="48%" sub="Lead → Deal" icon={Target} color="var(--accent-purple)" trend="+4%" />
-        <KpiCard label="Avg Deal Size" value="AED 3.7M" sub="This month" icon={DollarSign} color="var(--accent-gold)" trend="+12%" />
-        <KpiCard label="Tasks Due" value={`${tasksDue}`} sub="Open action items" icon={Clock} color="var(--accent-orange)" />
-        <KpiCard label="New Inquiries" value={`${newLeads}`} sub="Uncontacted leads" icon={Mail} color="var(--accent-cyan)" />
+      {/* KPI Row */}
+      <div className="grid grid-4 mb-6">
+        <KpiCard label="Total Leads" value="1,248" sub="Active leads this month" icon={Users} iconBg="var(--purple-dim)" trend="18.6%" trendUp={true} />
+        <KpiCard label="Total Deals" value="320" sub="Deals in pipeline" icon={TrendingUp} iconBg="var(--success-dim)" trend="12.4%" trendUp={true} />
+        <KpiCard label="Deals Value" value="AED 45.6M" sub="Total pipeline value" icon={DollarSign} iconBg="var(--warning-dim)" trend="24.8%" trendUp={true} />
+        <KpiCard label="Won Deals" value="78" sub="Closed this month" icon={Trophy} iconBg="var(--info-dim)" trend="15.3%" trendUp={true} />
       </div>
 
       {/* Charts Row */}
-      <div className="grid" style={{ gridTemplateColumns: '1fr 320px', gap: '1rem', marginBottom: '1rem' }}>
-        {/* Revenue Chart */}
-        <div className="glass-card" style={{ padding: '1.5rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-            <div>
-              <div className="heading-md">Revenue Trend</div>
-              <div className="label-sm mt-1">Last 6 months · AED</div>
-            </div>
-            <div className="badge badge-green">↑ 18% MoM</div>
+      <div className="grid mb-4" style={{ gridTemplateColumns:'1fr 1.1fr', gap:'1rem' }}>
+        {/* Sales Pipeline Funnel */}
+        <div className="card p-5">
+          <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'1rem' }}>
+            <div className="section-title">Sales Pipeline</div>
+            <span style={{ fontSize:'0.75rem', color:'var(--accent)', fontWeight:600 }}>Total Conversion Rate: 12.5%</span>
           </div>
-          <ResponsiveContainer width="100%" height={180}>
-            <AreaChart data={mockRevenueData}>
+          <div style={{ display:'flex', gap:'1rem', alignItems:'flex-start' }}>
+            {/* Manual funnel bars */}
+            <div style={{ flex:1, display:'flex', flexDirection:'column', gap:'5px' }}>
+              {funnelData.map((f,i) => (
+                <div key={f.name} style={{ display:'flex', alignItems:'center', gap:'0.5rem' }}>
+                  <div style={{ height:28, background:f.fill, borderRadius:4, opacity:0.9, transition:'width 0.5s', width:`${100 - i*12}%`, display:'flex', alignItems:'center', paddingLeft:'0.5rem' }}>
+                    <span style={{ fontSize:'0.7rem', color:'#fff', fontWeight:600 }}>{f.value}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div style={{ display:'flex', flexDirection:'column', gap:'8px', minWidth:110 }}>
+              {funnelData.map(f => (
+                <div key={f.name} style={{ display:'flex', alignItems:'center', gap:'0.4rem', fontSize:'0.72rem', color:'var(--text-secondary)', height:28, alignItems:'center' }}>
+                  <div style={{ width:8, height:8, borderRadius:2, background:f.fill, flexShrink:0 }} />
+                  {f.name}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Deals Value Over Time */}
+        <div className="card p-5">
+          <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'1rem' }}>
+            <div className="section-title">Deals Value Over Time</div>
+            <select className="form-select" style={{ fontSize:'0.72rem', padding:'0.25rem 0.6rem' }}>
+              <option>Monthly</option><option>Weekly</option><option>Yearly</option>
+            </select>
+          </div>
+          <ResponsiveContainer width="100%" height={200}>
+            <AreaChart data={revenueData}>
               <defs>
-                <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--accent-gold)" stopOpacity={0.25} />
-                  <stop offset="100%" stopColor="var(--accent-gold)" stopOpacity={0} />
+                <linearGradient id="aGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#6c5ce7" stopOpacity={0.2} />
+                  <stop offset="100%" stopColor="#6c5ce7" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <XAxis dataKey="month" tick={{ fill: 'var(--text-tertiary)', fontSize: 11 }} axisLine={false} tickLine={false} />
-              <YAxis hide />
-              <Tooltip content={<CustomTooltip />} />
-              <Area type="monotone" dataKey="revenue" stroke="var(--accent-gold)" strokeWidth={1.5} fill="url(#goldGrad)" />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+              <XAxis dataKey="month" tick={{ fill:'var(--text-tertiary)', fontSize:11 }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fill:'var(--text-tertiary)', fontSize:10 }} axisLine={false} tickLine={false} tickFormatter={v=>`${v}M`} />
+              <Tooltip content={<TT />} />
+              <Area type="monotone" dataKey="value" stroke="#6c5ce7" strokeWidth={2} fill="url(#aGrad)" dot={{ fill:'#6c5ce7', r:3 }} />
             </AreaChart>
           </ResponsiveContainer>
         </div>
-
-        {/* Lead Sources */}
-        <div className="glass-card" style={{ padding: '1.5rem' }}>
-          <div className="heading-md mb-4">Lead Sources</div>
-          <ResponsiveContainer width="100%" height={140}>
-            <PieChart>
-              <Pie data={mockLeadSources} cx="50%" cy="50%" innerRadius={40} outerRadius={65} paddingAngle={3} dataKey="value">
-                {mockLeadSources.map((entry, index) => (
-                  <Cell key={index} fill={entry.color} />
-                ))}
-              </Pie>
-              <Tooltip formatter={(v) => [`${v}%`, '']} contentStyle={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-medium)', borderRadius: 8, fontSize: 12 }} />
-            </PieChart>
-          </ResponsiveContainer>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', marginTop: '0.5rem' }}>
-            {mockLeadSources.map((s) => (
-              <div key={s.name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.75rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                  <div style={{ width: 7, height: 7, borderRadius: '50%', background: s.color }} />
-                  <span style={{ color: 'var(--text-secondary)' }}>{s.name}</span>
-                </div>
-                <span style={{ color: 'var(--text-primary)', fontWeight: 400 }}>{s.value}%</span>
-              </div>
-            ))}
-          </div>
-        </div>
       </div>
 
-      {/* Agent Performance + Activity Feed */}
-      <div className="grid" style={{ gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
-        {/* Agent Bar Chart */}
-        <div className="glass-card" style={{ padding: '1.5rem' }}>
-          <div className="heading-md mb-4">Agent Performance</div>
-          <ResponsiveContainer width="100%" height={160}>
-            <BarChart data={mockAgents} layout="vertical" margin={{ left: 0, right: 16 }}>
-              <XAxis type="number" hide />
-              <YAxis type="category" dataKey="name" tick={{ fill: 'var(--text-tertiary)', fontSize: 11 }} axisLine={false} tickLine={false} width={90} />
-              <Tooltip formatter={(v) => [`${v} deals`]} contentStyle={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-medium)', borderRadius: 8, fontSize: 12 }} />
-              <Bar dataKey="deals" fill="var(--accent-gold)" radius={4} opacity={0.85} />
-            </BarChart>
-          </ResponsiveContainer>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: '0.75rem', marginTop: '1rem' }}>
-            {mockAgents.map(a => (
-              <div key={a.id} style={{ textAlign: 'center' }}>
-                <div className="avatar" style={{ margin: '0 auto 4px', background: 'var(--accent-gold-dim)', color: 'var(--accent-gold)', fontWeight: 600 }}>{a.avatar}</div>
-                <div style={{ fontSize: '0.62rem', color: 'var(--text-tertiary)' }}>{a.name.split(' ')[0]}</div>
-                <div style={{ fontSize: '0.7rem', color: 'var(--accent-gold)', fontWeight: 500 }}>{a.conversion}%</div>
-              </div>
-            ))}
+      {/* Bottom Row */}
+      <div className="grid mb-4" style={{ gridTemplateColumns:'1.2fr 1fr 1.1fr', gap:'1rem' }}>
+        {/* Top Performing Agents */}
+        <div className="card p-5">
+          <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'1rem' }}>
+            <div className="section-title">Top Performing Agents</div>
+            <a href="/agents" style={{ fontSize:'0.75rem', color:'var(--accent)', fontWeight:500 }}>View All</a>
           </div>
-        </div>
-
-        {/* Activity Feed */}
-        <div className="glass-card" style={{ padding: '1.5rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-            <div className="heading-md">Activity Feed</div>
-            <span className="badge badge-gold">Live</span>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-            {mockActivities.map((a) => (
-              <div key={a.id} style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start', padding: '0.6rem', borderRadius: 'var(--radius-sm)', background: 'var(--bg-glass)' }}>
-                <div style={{ fontSize: '1rem', flexShrink: 0 }}>{a.icon}</div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.4, fontWeight: 300 }}>{a.text}</div>
-                  <div style={{ fontSize: '0.65rem', color: 'var(--text-tertiary)', marginTop: 2 }}>{a.time}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Recent Deals Pipeline Summary */}
-      <div className="glass-card" style={{ padding: '1.5rem' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-          <div className="heading-md">Active Pipeline</div>
-          <a href="/deals" className="btn btn-ghost btn-sm">View Kanban →</a>
-        </div>
-        <div style={{ overflowX: 'auto' }}>
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Deal</th>
-                <th>Client</th>
-                <th>Agent</th>
-                <th>Stage</th>
-                <th>Value</th>
-                <th>Progress</th>
-              </tr>
-            </thead>
-            <tbody>
-              {mockDeals.slice(0, 6).map(deal => (
-                <tr key={deal.id}>
-                  <td className="td-primary" style={{ fontSize: '0.8rem' }}>{deal.unit}</td>
-                  <td>{deal.client}</td>
-                  <td style={{ fontSize: '0.75rem' }}>{deal.agent}</td>
-                  <td>
-                    <span className={`badge ${
-                      deal.stage === 'Contract' ? 'badge-green' :
-                      deal.stage === 'Negotiation' ? 'badge-gold' :
-                      deal.stage === 'Proposal' ? 'badge-cyan' :
-                      deal.stage === 'Viewing' ? 'badge-purple' : 'badge-neutral'
-                    }`}>{deal.stage}</span>
-                  </td>
-                  <td className="td-amount">{formatAED(deal.value)}</td>
-                  <td style={{ width: 120 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                      <div className="progress-bar" style={{ flex: 1 }}>
-                        <div className="progress-fill progress-gold" style={{ width: `${deal.progress}%` }} />
-                      </div>
-                      <span style={{ fontSize: '0.65rem', color: 'var(--text-tertiary)', width: 28 }}>{deal.progress}%</span>
+          <div style={{ display:'flex', flexDirection:'column', gap:'0.75rem' }}>
+            {AGENTS.map(a => (
+              <div key={a.name} style={{ display:'flex', alignItems:'center', gap:'0.65rem' }}>
+                <div className="avatar avatar-sm" style={{ background:a.color, color:'#fff', fontSize:'0.6rem', fontWeight:700, flexShrink:0 }}>{a.avatar}</div>
+                <div style={{ flex:1, minWidth:0 }}>
+                  <div style={{ fontSize:'0.8rem', fontWeight:500, color:'var(--text-primary)', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{a.name}</div>
+                  <div style={{ marginTop:3 }}>
+                    <div className="progress-bar">
+                      <div className="progress-fill" style={{ width:`${(a.deals/24)*100}%`, background:a.color }} />
                     </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  </div>
+                </div>
+                <div style={{ textAlign:'right', flexShrink:0 }}>
+                  <div style={{ fontSize:'0.78rem', fontWeight:600, color:a.color }}>{a.value}</div>
+                  <div style={{ fontSize:'0.65rem', color:'var(--text-tertiary)' }}>{a.deals} Deals</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Leads by Source */}
+        <div className="card p-5">
+          <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'1rem' }}>
+            <div className="section-title">Leads by Source</div>
+          </div>
+          {/* Donut visual */}
+          <div style={{ display:'flex', flexDirection:'column', alignItems:'center', marginBottom:'0.75rem' }}>
+            <div style={{ position:'relative', width:100, height:100 }}>
+              <svg width={100} height={100} viewBox="0 0 100 100">
+                {(() => {
+                  let offset = 0;
+                  const circ = 2 * Math.PI * 32;
+                  return sourceData.map(s => {
+                    const dash = (s.pct / 100) * circ;
+                    const el = (
+                      <circle key={s.name} cx={50} cy={50} r={32}
+                        fill="none" stroke={s.color} strokeWidth={14}
+                        strokeDasharray={`${dash} ${circ - dash}`}
+                        strokeDashoffset={-offset}
+                        style={{ transform:'rotate(-90deg)', transformOrigin:'50% 50%' }} />
+                    );
+                    offset += dash;
+                    return el;
+                  });
+                })()}
+                <text x={50} y={46} textAnchor="middle" fontSize={14} fontWeight={700} fill="var(--text-primary)">1,248</text>
+                <text x={50} y={60} textAnchor="middle" fontSize={8} fill="var(--text-tertiary)">Total</text>
+              </svg>
+            </div>
+          </div>
+          <div style={{ display:'flex', flexDirection:'column', gap:'0.5rem' }}>
+            {sourceData.map(s => (
+              <div key={s.name} style={{ display:'flex', alignItems:'center', justifyContent:'space-between', fontSize:'0.75rem' }}>
+                <div style={{ display:'flex', alignItems:'center', gap:'0.4rem' }}>
+                  <div style={{ width:8, height:8, borderRadius:'50%', background:s.color }} />
+                  <span style={{ color:'var(--text-secondary)' }}>{s.name}</span>
+                </div>
+                <div style={{ display:'flex', gap:'0.5rem' }}>
+                  <span style={{ color:'var(--text-tertiary)' }}>{s.pct}%</span>
+                  <span style={{ color:'var(--text-primary)', fontWeight:500 }}>({s.count})</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Recent Activities */}
+        <div className="card p-5">
+          <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'1rem' }}>
+            <div className="section-title">Recent Activities</div>
+            <a href="/tasks" style={{ fontSize:'0.75rem', color:'var(--accent)', fontWeight:500 }}>View All</a>
+          </div>
+          <div style={{ display:'flex', flexDirection:'column', gap:'0.6rem' }}>
+            {RECENT.map((r,i) => (
+              <div key={i} style={{ display:'flex', gap:'0.6rem', alignItems:'flex-start', padding:'0.5rem', borderRadius:8, background:'var(--bg-input)' }}>
+                <span style={{ fontSize:'1rem', flexShrink:0 }}>{r.icon}</span>
+                <div>
+                  <div style={{ fontSize:'0.78rem', color:'var(--text-secondary)' }}>{r.text}</div>
+                  <div style={{ fontSize:'0.65rem', color:'var(--text-tertiary)', marginTop:2 }}>{r.time}</div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>
